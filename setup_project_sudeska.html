@@ -155,6 +155,35 @@
       border: 1px solid #f5b7b1; border-radius: 6px;
       padding: 10px 14px; font-size: 0.84rem; margin-top: 10px; display: none;
     }
+
+    /* Draft bar */
+    .draft-bar {
+      background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px;
+      padding: 10px 18px; margin-bottom: 18px;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: 0.82rem; color: #5d4037;
+    }
+    .draft-bar .draft-label { flex: 1; min-width: 140px; font-weight: 600; }
+    .draft-bar .draft-label span { font-weight: 400; color: #888; margin-left: 6px; font-size: 0.77rem; }
+    .btn-draft {
+      border: none; border-radius: 5px; padding: 5px 14px; cursor: pointer;
+      font-size: 0.8rem; font-weight: 600; transition: opacity .15s;
+    }
+    .btn-draft:hover { opacity: .82; }
+    .btn-draft.save  { background: #1F4E79; color: #fff; }
+    .btn-draft.load  { background: #e8f1fb; color: #1F4E79; border: 1px solid #b8d4f0; }
+    .btn-draft.reset { background: #fde8e8; color: #c0392b; border: 1px solid #f5b7b1; }
+
+    /* Validasi real-time */
+    .field input.invalid, .field select.invalid {
+      border-color: #e74c3c !important;
+      box-shadow: 0 0 0 3px rgba(231,76,60,0.13) !important;
+    }
+    .field .err-hint {
+      font-size: 0.73rem; color: #c0392b; margin-top: 3px; display: none;
+    }
+    .field input.invalid ~ .err-hint,
+    .field select.invalid ~ .err-hint { display: block; }
   </style>
 </head>
 <body>
@@ -169,24 +198,34 @@
 
 <div class="container">
 
+  <!-- DRAFT BAR -->
+  <div class="draft-bar">
+    <div class="draft-label">💾 Draft Otomatis<span id="draft_time">– belum ada draft tersimpan</span></div>
+    <button class="btn-draft save"  onclick="saveDraft()">💾 Simpan Draft</button>
+    <button class="btn-draft load"  onclick="loadDraft()">📂 Muat Draft</button>
+    <button class="btn-draft reset" onclick="resetForm()">🗑 Reset Form</button>
+  </div>
+
   <!-- STEP 1 -->
   <div class="card">
     <div class="card-title"><span class="step-badge">1</span> Informasi Project</div>
     <div class="form-grid">
       <div class="field">
         <label>Nama Project <span style="color:#c0392b">*</span></label>
-        <input type="text" id="nama_project" placeholder="Contoh: Verifikasi PS Blok A 2026">
+        <input type="text" id="nama_project" placeholder="Contoh: Verifikasi PS Blok A 2026" oninput="autoSaveDraft();validateField(this)">
         <div class="hint">Nama ini akan jadi judul form dan nama file XLSX</div>
+        <div class="err-hint">Nama Project wajib diisi</div>
       </div>
       <div class="field">
         <label>Nama KTH / Kelompok <span style="color:#c0392b">*</span></label>
-        <input type="text" id="nama_kth" placeholder="Contoh: KTH Maju">
+        <input type="text" id="nama_kth" placeholder="Contoh: LPHD Karamat Jaya" oninput="autoSaveDraft();validateField(this)">
+        <div class="err-hint">Nama KTH wajib diisi</div>
       </div>
     </div>
     <div class="form-grid cols3">
       <div class="field">
         <label>Skala Peta <span style="color:#c0392b">*</span></label>
-        <select id="skala" onchange="updateToleransi()">
+        <select id="skala" onchange="updateToleransi();autoSaveDraft()">
           <option value="1000">1 : 1.000</option>
           <option value="2500">1 : 2.500</option>
           <option value="5000" selected>1 : 5.000</option>
@@ -197,7 +236,7 @@
       </div>
       <div class="field">
         <label>Zona UTM <span style="color:#c0392b">*</span></label>
-        <select id="utm_zone">
+        <select id="utm_zone" onchange="autoSaveDraft()">
           <option value="48">48S – Banten / Jakarta / Jabar</option>
           <option value="49" selected>49S – Jabar / Jateng / Jatim</option>
           <option value="50">50S – Jatim</option>
@@ -284,17 +323,17 @@
     <div class="form-grid">
       <div class="field">
         <label>Nomor IK / Surat Tugas</label>
-        <input type="text" id="ik_nomor_st" placeholder="Contoh: ST-045/BPKH-XI/IV/2026">
+        <input type="text" id="ik_nomor_st" placeholder="Contoh: IK-001/BPKH-XI/IV/2026" oninput="autoSaveDraft()">
       </div>
       <div class="field">
         <label>Tanggal IK</label>
-        <input type="text" id="ik_tanggal_st" placeholder="Contoh: 5 April 2026">
+        <input type="text" id="ik_tanggal_st" placeholder="Contoh: 5 April 2026" oninput="autoSaveDraft()">
       </div>
     </div>
     <div class="form-grid col1">
       <div class="field">
         <label>Nomor BA <span style="font-weight:400;color:#888;">(kosongkan jika belum ada)</span></label>
-        <input type="text" id="ik_nomor_ba" placeholder="Contoh: BA-001/BPKH-XI/V/2026">
+        <input type="text" id="ik_nomor_ba" placeholder="Contoh: BA-001/BPKH-XI/V/2026" oninput="autoSaveDraft()">
       </div>
     </div>
 
@@ -305,7 +344,7 @@
     <div class="form-grid">
       <div class="field">
         <label>Jenis PS</label>
-        <select id="ik_jenis_ps">
+        <select id="ik_jenis_ps" onchange="autoSaveDraft()">
           <option value="">-- Pilih Jenis PS --</option>
           <option value="HD">Hutan Desa (HD)</option>
           <option value="HKm">Hutan Kemasyarakatan (HKm)</option>
@@ -317,13 +356,13 @@
       </div>
       <div class="field">
         <label>Luas Areal (Ha)</label>
-        <input type="text" id="ik_luas_ha" placeholder="Contoh: 125.75">
+        <input type="text" id="ik_luas_ha" placeholder="Contoh: 125.75 (angka saja)" oninput="autoSaveDraft()">
       </div>
     </div>
     <div class="form-grid col1">
       <div class="field">
         <label>Nomor SK PS</label>
-        <input type="text" id="ik_nomor_sk_ps" placeholder="Contoh: SK.123/MENLHK/PSKL/PSL.0/1/2024">
+        <input type="text" id="ik_nomor_sk_ps" placeholder="Contoh: SK.123/MENLHK/PSKL/PSL.0/1/2024" oninput="autoSaveDraft()">
       </div>
     </div>
 
@@ -334,29 +373,29 @@
     <div class="form-grid cols3">
       <div class="field">
         <label>Desa</label>
-        <input type="text" id="ik_desa" placeholder="Nama Desa">
+        <input type="text" id="ik_desa" placeholder="Nama Desa" oninput="autoSaveDraft()">
       </div>
       <div class="field">
         <label>Kecamatan</label>
-        <input type="text" id="ik_kecamatan" placeholder="Nama Kecamatan">
+        <input type="text" id="ik_kecamatan" placeholder="Nama Kecamatan" oninput="autoSaveDraft()">
       </div>
       <div class="field">
         <label>Kabupaten</label>
-        <input type="text" id="ik_kabupaten" placeholder="Nama Kabupaten">
+        <input type="text" id="ik_kabupaten" placeholder="Nama Kabupaten" oninput="autoSaveDraft()">
       </div>
     </div>
     <div class="form-grid cols3">
       <div class="field">
         <label>Provinsi</label>
-        <input type="text" id="ik_provinsi" placeholder="Nama Provinsi">
+        <input type="text" id="ik_provinsi" placeholder="Nama Provinsi" oninput="autoSaveDraft()">
       </div>
       <div class="field">
         <label>Kawasan Hutan</label>
-        <input type="text" id="ik_kawasan_hutan" placeholder="Contoh: KPH Banten">
+        <input type="text" id="ik_kawasan_hutan" placeholder="Contoh: KPH Banten" oninput="autoSaveDraft()">
       </div>
       <div class="field">
         <label>RPH / BKPH</label>
-        <input type="text" id="ik_rph_bkph" placeholder="Contoh: RPH Cibeber / BKPH Rangkas">
+        <input type="text" id="ik_rph_bkph" placeholder="Contoh: RPH Cibeber / BKPH Rangkas" oninput="autoSaveDraft()">
       </div>
     </div>
 
@@ -368,7 +407,7 @@
       <div class="dasar-hukum-item form-grid col1" style="margin-bottom:8px;">
         <div class="field" style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:0.78rem;font-weight:700;color:#888;min-width:20px;">#1</span>
-          <input type="text" class="dh-input" placeholder="Contoh: Permen LHK No. P.83/MENLHK/2016 tentang Perhutanan Sosial" style="flex:1;">
+          <input type="text" class="dh-input" placeholder="Contoh: Permen LHK No. P.83/MENLHK/2016 tentang Perhutanan Sosial" style="flex:1;" oninput="autoSaveDraft()">
         </div>
       </div>
     </div>
@@ -384,11 +423,11 @@
     <div class="form-grid">
       <div class="field">
         <label>Nama Pejabat</label>
-        <input type="text" id="ik_nama_pejabat" placeholder="Contoh: Ir. Ahmad Fauzi, M.Si.">
+        <input type="text" id="ik_nama_pejabat" placeholder="Contoh: Ir. Ahmad Fauzi, M.Si." oninput="autoSaveDraft()">
       </div>
       <div class="field">
         <label>Jabatan</label>
-        <select id="ik_jabatan_pejabat">
+        <select id="ik_jabatan_pejabat" onchange="autoSaveDraft()">
           <option value="">-- Pilih Jabatan --</option>
           <option value="Kepala Balai">Kepala Balai</option>
           <option value="PLH Kepala Balai">PLH Kepala Balai</option>
@@ -401,7 +440,7 @@
     <div class="form-grid col1">
       <div class="field">
         <label>NIP</label>
-        <input type="text" id="ik_nip_pejabat" placeholder="Contoh: 198501012010011001">
+        <input type="text" id="ik_nip_pejabat" placeholder="Contoh: 198501012010011001" oninput="autoSaveDraft()">
       </div>
     </div>
   </div>
@@ -450,7 +489,7 @@ function tambahDasarHukum() {
   div.style.marginBottom = '8px';
   div.innerHTML = `<div class="field" style="display:flex;align-items:center;gap:8px;">
     <span style="font-size:0.78rem;font-weight:700;color:#888;min-width:20px;">#${dhCount}</span>
-    <input type="text" class="dh-input" placeholder="Isi dasar hukum ke-${dhCount}" style="flex:1;">
+    <input type="text" class="dh-input" placeholder="Isi dasar hukum ke-${dhCount}" style="flex:1;" oninput="autoSaveDraft()">
   </div>`;
   list.appendChild(div);
 }
@@ -482,7 +521,7 @@ function setDasarHukumList(arr) {
     div.style.marginBottom = '8px';
     div.innerHTML = `<div class="field" style="display:flex;align-items:center;gap:8px;">
       <span style="font-size:0.78rem;font-weight:700;color:#888;min-width:20px;">#${dhCount}</span>
-      <input type="text" class="dh-input" placeholder="Isi dasar hukum ke-${dhCount}" style="flex:1;" value="${val.replace(/"/g,'&quot;')}">
+      <input type="text" class="dh-input" placeholder="Isi dasar hukum ke-${dhCount}" style="flex:1;" value="${val.replace(/"/g,'&quot;')}" oninput="autoSaveDraft()">
     </div>`;
     list.appendChild(div);
   });
@@ -854,8 +893,8 @@ async function generate() {
     const palRows     = getPALData();
     const ikData      = getIKData();
 
-    if (!namaProject) { showError('⚠ Nama Project wajib diisi!'); return; }
-    if (!namaKTH)     { showError('⚠ Nama KTH wajib diisi!'); return; }
+    if (!namaProject) { showError('⚠ Nama Project wajib diisi!'); validateField(document.getElementById('nama_project')); return; }
+    if (!namaKTH)     { showError('⚠ Nama KTH wajib diisi!'); validateField(document.getElementById('nama_kth')); return; }
     if (palRows.length === 0) { showError('⚠ Tambahkan minimal 1 titik PAL!'); return; }
     const kosong = palRows.find(d => !d.pal || !d.x_insker || !d.y_insker);
     if (kosong) { showError('⚠ Pastikan semua titik PAL sudah terisi Nama PAL, X, dan Y Insker!'); return; }
@@ -930,6 +969,152 @@ async function generate() {
 // INIT
 // ─────────────────────────────────────────────
 updateToleransi();
+initDraftBar();
+
+// ─────────────────────────────────────────────
+// DRAFT: AUTO-SAVE & LOAD (localStorage)
+// ─────────────────────────────────────────────
+const DRAFT_KEY = 'sudeska_draft';
+let autoSaveTimer = null;
+
+function getAllFormData() {
+  return {
+    nama_project:     document.getElementById('nama_project').value,
+    nama_kth:         document.getElementById('nama_kth').value,
+    skala:            document.getElementById('skala').value,
+    utm_zone:         document.getElementById('utm_zone').value,
+    ik_nomor_st:      document.getElementById('ik_nomor_st').value,
+    ik_tanggal_st:    document.getElementById('ik_tanggal_st').value,
+    ik_nomor_ba:      document.getElementById('ik_nomor_ba').value,
+    ik_jenis_ps:      document.getElementById('ik_jenis_ps').value,
+    ik_luas_ha:       document.getElementById('ik_luas_ha').value,
+    ik_nomor_sk_ps:   document.getElementById('ik_nomor_sk_ps').value,
+    ik_desa:          document.getElementById('ik_desa').value,
+    ik_kecamatan:     document.getElementById('ik_kecamatan').value,
+    ik_kabupaten:     document.getElementById('ik_kabupaten').value,
+    ik_provinsi:      document.getElementById('ik_provinsi').value,
+    ik_kawasan_hutan: document.getElementById('ik_kawasan_hutan').value,
+    ik_rph_bkph:      document.getElementById('ik_rph_bkph').value,
+    ik_nama_pejabat:  document.getElementById('ik_nama_pejabat').value,
+    ik_jabatan_pejabat: document.getElementById('ik_jabatan_pejabat').value,
+    ik_nip_pejabat:   document.getElementById('ik_nip_pejabat').value,
+    dasar_hukum:      getDasarHukumList(),
+    saved_at:         new Date().toLocaleString('id-ID'),
+  };
+}
+
+function setAllFormData(d) {
+  if (!d) return;
+  const ids = ['nama_project','nama_kth','ik_nomor_st','ik_tanggal_st','ik_nomor_ba',
+    'ik_luas_ha','ik_nomor_sk_ps','ik_desa','ik_kecamatan','ik_kabupaten','ik_provinsi',
+    'ik_kawasan_hutan','ik_rph_bkph','ik_nama_pejabat','ik_nip_pejabat'];
+  ids.forEach(id => { if (d[id] !== undefined) setVal(id, d[id]); });
+  if (d.skala)              { document.getElementById('skala').value = d.skala; updateToleransi(); }
+  if (d.utm_zone)           document.getElementById('utm_zone').value = d.utm_zone;
+  if (d.ik_jenis_ps)        document.getElementById('ik_jenis_ps').value = d.ik_jenis_ps;
+  if (d.ik_jabatan_pejabat) document.getElementById('ik_jabatan_pejabat').value = d.ik_jabatan_pejabat;
+  if (d.dasar_hukum && d.dasar_hukum.length > 0) setDasarHukumList(d.dasar_hukum);
+}
+
+function saveDraft() {
+  const data = getAllFormData();
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  updateDraftLabel(data.saved_at);
+  showToast('💾 Draft tersimpan – ' + data.saved_at);
+}
+
+function loadDraft() {
+  const raw = localStorage.getItem(DRAFT_KEY);
+  if (!raw) { showToast('⚠ Tidak ada draft yang tersimpan.', 'warn'); return; }
+  try {
+    const data = JSON.parse(raw);
+    setAllFormData(data);
+    updateDraftLabel(data.saved_at);
+    showToast('📂 Draft berhasil dimuat – disimpan ' + (data.saved_at || '-'));
+  } catch(e) {
+    showToast('⚠ Draft rusak, tidak bisa dimuat.', 'warn');
+  }
+}
+
+function resetForm() {
+  if (!confirm('Reset semua isian form? Draft yang tersimpan tidak akan dihapus.')) return;
+  const ids = ['nama_project','nama_kth','ik_nomor_st','ik_tanggal_st','ik_nomor_ba',
+    'ik_luas_ha','ik_nomor_sk_ps','ik_desa','ik_kecamatan','ik_kabupaten','ik_provinsi',
+    'ik_kawasan_hutan','ik_rph_bkph','ik_nama_pejabat','ik_nip_pejabat'];
+  ids.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('skala').value = '5000'; updateToleransi();
+  document.getElementById('utm_zone').value = '49';
+  document.getElementById('ik_jenis_ps').value = '';
+  document.getElementById('ik_jabatan_pejabat').value = '';
+  setDasarHukumList(['']);
+  showToast('🗑 Form direset.');
+}
+
+function autoSaveDraft() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    const data = getAllFormData();
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+    updateDraftLabel(data.saved_at + ' (otomatis)');
+  }, 1500);
+}
+
+function updateDraftLabel(text) {
+  const el = document.getElementById('draft_time');
+  if (el) el.textContent = text ? ' – tersimpan ' + text : '';
+}
+
+function initDraftBar() {
+  const raw = localStorage.getItem(DRAFT_KEY);
+  if (raw) {
+    try {
+      const data = JSON.parse(raw);
+      updateDraftLabel((data.saved_at || '-') + ' (belum dimuat)');
+    } catch(e) {}
+  }
+}
+
+function showToast(msg, type) {
+  let toast = document.getElementById('sudeska_toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'sudeska_toast';
+    toast.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);' +
+      'background:#1F4E79;color:#fff;padding:10px 22px;border-radius:8px;font-size:0.85rem;' +
+      'font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.18);transition:opacity .3s;';
+    document.body.appendChild(toast);
+  }
+  toast.style.background = type === 'warn' ? '#c0392b' : '#1F4E79';
+  toast.style.opacity = '1';
+  toast.textContent = msg;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+}
+
+// ─────────────────────────────────────────────
+// VALIDASI REAL-TIME
+// ─────────────────────────────────────────────
+function validateField(el) {
+  if (!el) return;
+  if (el.value.trim() === '') {
+    el.classList.add('invalid');
+  } else {
+    el.classList.remove('invalid');
+  }
+}
+
+function validateAll() {
+  const wajib = ['nama_project', 'nama_kth'];
+  let ok = true;
+  wajib.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value.trim() === '') {
+      el.classList.add('invalid');
+      ok = false;
+    }
+  });
+  return ok;
+}
 </script>
 </body>
 </html>
