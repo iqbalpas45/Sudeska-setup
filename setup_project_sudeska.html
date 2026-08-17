@@ -255,11 +255,162 @@
     </div>
   </div>
 
-  <!-- STEP 3 -->
+  <!-- STEP 3 – DATA INSTRUKSI KERJA -->
   <div class="card">
-    <div class="card-title"><span class="step-badge">3</span> Generate &amp; Download</div>
+    <div class="card-title"><span class="step-badge">3</span> Data Instruksi Kerja &amp; Naskah BA</div>
     <p style="font-size:0.84rem;color:#555;margin-bottom:14px;">
-      Klik tombol di bawah untuk membuat satu file XLSForm mandiri. Data CSV yang diupload di atas akan dimasukkan ke dalam XLSX hasil generate.
+      Isi data dari Instruksi Kerja agar naskah BA dapat langsung final tanpa melengkapi manual.
+      Atau <strong>upload file GeoJSON Index</strong> untuk mengisi otomatis.
+    </p>
+
+    <!-- GeoJSON Upload -->
+    <div class="upload-area" id="geojson_upload_area"
+      onclick="document.getElementById('geojson_input').click()"
+      ondragover="event.preventDefault();this.classList.add('drag')"
+      ondragleave="this.classList.remove('drag')"
+      ondrop="handleGeoJSONDrop(event)"
+      style="margin-bottom:14px;">
+      <div class="up-icon">🗺️</div>
+      <p><strong>Opsional: Klik untuk upload GeoJSON Index</strong> — form akan terisi otomatis</p>
+      <p style="font-size:0.78rem;color:#888;">File: <code>template_index_sudeska.geojson</code> yang sudah diisi di QGIS</p>
+    </div>
+    <input type="file" id="geojson_input" accept=".geojson,.json" onchange="loadGeoJSON(this.files[0])" style="display:none">
+    <div id="geojson_status" style="display:none;font-size:0.82rem;padding:6px 12px;border-radius:5px;margin-bottom:14px;"></div>
+
+    <!-- A. IDENTITAS DOKUMEN -->
+    <div style="font-size:0.8rem;font-weight:700;color:#1F4E79;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2eaf5;">
+      A. Identitas Dokumen
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Nomor IK / Surat Tugas</label>
+        <input type="text" id="ik_nomor_st" placeholder="Contoh: ST-045/BPKH-XI/IV/2026">
+      </div>
+      <div class="field">
+        <label>Tanggal IK</label>
+        <input type="text" id="ik_tanggal_st" placeholder="Contoh: 5 April 2026">
+      </div>
+    </div>
+    <div class="form-grid col1">
+      <div class="field">
+        <label>Nomor BA <span style="font-weight:400;color:#888;">(kosongkan jika belum ada)</span></label>
+        <input type="text" id="ik_nomor_ba" placeholder="Contoh: BA-001/BPKH-XI/V/2026">
+      </div>
+    </div>
+
+    <!-- B. IDENTITAS PEMOHON / PS -->
+    <div style="font-size:0.8rem;font-weight:700;color:#1F4E79;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2eaf5;">
+      B. Identitas Pemohon / Perhutanan Sosial
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Jenis PS</label>
+        <select id="ik_jenis_ps">
+          <option value="">-- Pilih Jenis PS --</option>
+          <option value="HD">Hutan Desa (HD)</option>
+          <option value="HKm">Hutan Kemasyarakatan (HKm)</option>
+          <option value="HTR">Hutan Tanaman Rakyat (HTR)</option>
+          <option value="KHDTK">KHDTK</option>
+          <option value="Kemitraan">Kemitraan Kehutanan</option>
+          <option value="Adat">Hutan Adat</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Luas Areal (Ha)</label>
+        <input type="text" id="ik_luas_ha" placeholder="Contoh: 125.75">
+      </div>
+    </div>
+    <div class="form-grid col1">
+      <div class="field">
+        <label>Nomor SK PS</label>
+        <input type="text" id="ik_nomor_sk_ps" placeholder="Contoh: SK.123/MENLHK/PSKL/PSL.0/1/2024">
+      </div>
+    </div>
+
+    <!-- C. LOKASI ADMINISTRATIF -->
+    <div style="font-size:0.8rem;font-weight:700;color:#1F4E79;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2eaf5;">
+      C. Lokasi Administratif
+    </div>
+    <div class="form-grid cols3">
+      <div class="field">
+        <label>Desa</label>
+        <input type="text" id="ik_desa" placeholder="Nama Desa">
+      </div>
+      <div class="field">
+        <label>Kecamatan</label>
+        <input type="text" id="ik_kecamatan" placeholder="Nama Kecamatan">
+      </div>
+      <div class="field">
+        <label>Kabupaten</label>
+        <input type="text" id="ik_kabupaten" placeholder="Nama Kabupaten">
+      </div>
+    </div>
+    <div class="form-grid cols3">
+      <div class="field">
+        <label>Provinsi</label>
+        <input type="text" id="ik_provinsi" placeholder="Nama Provinsi">
+      </div>
+      <div class="field">
+        <label>Kawasan Hutan</label>
+        <input type="text" id="ik_kawasan_hutan" placeholder="Contoh: KPH Banten">
+      </div>
+      <div class="field">
+        <label>RPH / BKPH</label>
+        <input type="text" id="ik_rph_bkph" placeholder="Contoh: RPH Cibeber / BKPH Rangkas">
+      </div>
+    </div>
+
+    <!-- D. DASAR HUKUM -->
+    <div style="font-size:0.8rem;font-weight:700;color:#1F4E79;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2eaf5;">
+      D. Dasar Hukum
+    </div>
+    <div id="dasar_hukum_list">
+      <div class="dasar-hukum-item form-grid col1" style="margin-bottom:8px;">
+        <div class="field" style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:0.78rem;font-weight:700;color:#888;min-width:20px;">#1</span>
+          <input type="text" class="dh-input" placeholder="Contoh: Permen LHK No. P.83/MENLHK/2016 tentang Perhutanan Sosial" style="flex:1;">
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button type="button" onclick="tambahDasarHukum()" style="background:#e8f1fb;color:#1F4E79;border:1px solid #b8d4f0;border-radius:5px;padding:5px 14px;cursor:pointer;font-size:0.82rem;font-weight:600;">+ Tambah Dasar Hukum</button>
+      <button type="button" onclick="hapusDasarHukum()" style="background:#fde8e8;color:#c0392b;border:1px solid #f5b7b1;border-radius:5px;padding:5px 14px;cursor:pointer;font-size:0.82rem;">− Hapus Terakhir</button>
+    </div>
+
+    <!-- E. PEJABAT PENANDATANGAN -->
+    <div style="font-size:0.8rem;font-weight:700;color:#1F4E79;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2eaf5;">
+      E. Pejabat Penandatangan
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Nama Pejabat</label>
+        <input type="text" id="ik_nama_pejabat" placeholder="Contoh: Ir. Ahmad Fauzi, M.Si.">
+      </div>
+      <div class="field">
+        <label>Jabatan</label>
+        <select id="ik_jabatan_pejabat">
+          <option value="">-- Pilih Jabatan --</option>
+          <option value="Kepala Balai">Kepala Balai</option>
+          <option value="PLH Kepala Balai">PLH Kepala Balai</option>
+          <option value="PLT Kepala Balai">PLT Kepala Balai</option>
+          <option value="Kepala Seksi PPKH">Kepala Seksi PPKH</option>
+          <option value="PLH Kepala Seksi PPKH">PLH Kepala Seksi PPKH</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid col1">
+      <div class="field">
+        <label>NIP</label>
+        <input type="text" id="ik_nip_pejabat" placeholder="Contoh: 198501012010011001">
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 – GENERATE -->
+  <div class="card">
+    <div class="card-title"><span class="step-badge">4</span> Generate &amp; Download</div>
+    <p style="font-size:0.84rem;color:#555;margin-bottom:14px;">
+      Klik tombol di bawah untuk membuat satu file XLSForm mandiri. Semua data di atas — termasuk data IK — akan dimasukkan ke dalam XLSX hasil generate.
     </p>
     <button class="btn-generate" onclick="generate()">⬇&nbsp; Generate &amp; Download XLSX</button>
     <div class="error-msg" id="error_msg"></div>
@@ -268,10 +419,10 @@
       <h3>✔ File berhasil dibuat dan diunduh!</h3>
       <p style="font-size:0.82rem;color:#444;margin-bottom:10px;">File yang diunduh:</p>
       <ul class="file-list" id="file_list"></ul>
-      <p style="font-size:0.82rem;color:#2e7d32;font-weight:600;margin:12px 0 6px;">Langkah upload ke KoboToolbox:</p>
+      <p style="font-size:0.82rem;color:#2e7d32;font-weight:600;margin:12px 0 6px;">Langkah selanjutnya:</p>
       <ol class="steps-list">
-        <li>Login ke <strong>kobotoolbox.org</strong> → klik <strong>+ New</strong> → <strong>Upload an XLSForm</strong> → pilih file <strong>Sudeska_RT_*.xlsx</strong></li>
-        <li>File ini sudah memuat data PAL dari CSV input, jadi tidak perlu upload <strong>master_insker.csv</strong> ke Media</li>
+        <li>Upload file <strong>Sudeska_RT_*.xlsx</strong> ke KoboToolbox atau portal SUDESKA</li>
+        <li>File sudah memuat data PAL dari CSV dan data IK dari Step 3</li>
         <li>Klik <strong>Deploy</strong> (atau Redeploy jika sudah pernah dideploy)</li>
         <li>Salin link form → bagikan ke petugas lapangan</li>
       </ol>
@@ -285,6 +436,172 @@
 // UI HELPERS
 // ─────────────────────────────────────────────
 let palData = [];
+
+// ─────────────────────────────────────────────
+// DASAR HUKUM DINAMIS
+// ─────────────────────────────────────────────
+let dhCount = 1;
+
+function tambahDasarHukum() {
+  dhCount++;
+  const list = document.getElementById('dasar_hukum_list');
+  const div = document.createElement('div');
+  div.className = 'dasar-hukum-item form-grid col1';
+  div.style.marginBottom = '8px';
+  div.innerHTML = `<div class="field" style="display:flex;align-items:center;gap:8px;">
+    <span style="font-size:0.78rem;font-weight:700;color:#888;min-width:20px;">#${dhCount}</span>
+    <input type="text" class="dh-input" placeholder="Isi dasar hukum ke-${dhCount}" style="flex:1;">
+  </div>`;
+  list.appendChild(div);
+}
+
+function hapusDasarHukum() {
+  const list = document.getElementById('dasar_hukum_list');
+  const items = list.querySelectorAll('.dasar-hukum-item');
+  if (items.length > 1) {
+    list.removeChild(items[items.length - 1]);
+    dhCount--;
+  }
+}
+
+function getDasarHukumList() {
+  return Array.from(document.querySelectorAll('.dh-input'))
+    .map(i => i.value.trim())
+    .filter(v => v !== '');
+}
+
+function setDasarHukumList(arr) {
+  const list = document.getElementById('dasar_hukum_list');
+  list.innerHTML = '';
+  dhCount = 0;
+  if (!arr || arr.length === 0) arr = [''];
+  arr.forEach((val) => {
+    dhCount++;
+    const div = document.createElement('div');
+    div.className = 'dasar-hukum-item form-grid col1';
+    div.style.marginBottom = '8px';
+    div.innerHTML = `<div class="field" style="display:flex;align-items:center;gap:8px;">
+      <span style="font-size:0.78rem;font-weight:700;color:#888;min-width:20px;">#${dhCount}</span>
+      <input type="text" class="dh-input" placeholder="Isi dasar hukum ke-${dhCount}" style="flex:1;" value="${val.replace(/"/g,'&quot;')}">
+    </div>`;
+    list.appendChild(div);
+  });
+}
+
+// ─────────────────────────────────────────────
+// GEOJSON UPLOAD & AUTO-FILL
+// ─────────────────────────────────────────────
+function handleGeoJSONDrop(e) {
+  e.preventDefault();
+  document.getElementById('geojson_upload_area').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && (file.name.endsWith('.geojson') || file.name.endsWith('.json'))) {
+    loadGeoJSON(file);
+  } else {
+    alert('Hanya file .geojson atau .json yang diterima.');
+  }
+}
+
+function loadGeoJSON(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      const features = data.features || [];
+      if (features.length === 0) {
+        showGeoJSONStatus('warn', '⚠ File GeoJSON tidak memiliki fitur/data.');
+        return;
+      }
+      // Ambil fitur pertama yang punya data (nama_kth tidak kosong)
+      const feat = features.find(f => f.properties && f.properties.nama_kth && f.properties.nama_kth !== '')
+                || features[0];
+      const p = feat.properties || {};
+
+      // Auto-fill Step 1
+      if (p.nama_kth)  setVal('nama_kth', p.nama_kth);
+      if (p.skala)     { document.getElementById('skala').value = String(p.skala); updateToleransi(); }
+      if (p.zona_utm)  document.getElementById('utm_zone').value = String(p.zona_utm);
+
+      // Auto-fill Step 3
+      setVal('ik_nomor_st',     p.nomor_st || p.nomor_ik || '');
+      setVal('ik_tanggal_st',   p.tanggal_st || p.tanggal_ik || '');
+      setVal('ik_nomor_ba',     p.nomor_ba || '');
+      setVal('ik_nomor_sk_ps',  p.nomor_sk_ps || '');
+      setVal('ik_luas_ha',      p.luas_ha ? String(p.luas_ha) : '');
+      setVal('ik_desa',         p.desa || '');
+      setVal('ik_kecamatan',    p.kecamatan || '');
+      setVal('ik_kabupaten',    p.kabupaten || '');
+      setVal('ik_provinsi',     p.provinsi || '');
+      setVal('ik_kawasan_hutan',p.kawasan_hutan || '');
+      setVal('ik_rph_bkph',    [p.rph, p.bkph].filter(Boolean).join(' / '));
+      setVal('ik_nama_pejabat', p.nama_pejabat || '');
+      setVal('ik_nip_pejabat',  p.nip_pejabat || '');
+      if (p.jabatan_pejabat) {
+        const sel = document.getElementById('ik_jabatan_pejabat');
+        const opt = Array.from(sel.options).find(o => o.value === p.jabatan_pejabat || o.text === p.jabatan_pejabat);
+        if (opt) sel.value = opt.value;
+      }
+      if (p.jenis_ps) {
+        const sel = document.getElementById('ik_jenis_ps');
+        const opt = Array.from(sel.options).find(o => o.value === p.jenis_ps);
+        if (opt) sel.value = opt.value;
+      }
+
+      // Dasar hukum
+      const dh = [p.dasar_hukum_1, p.dasar_hukum_2, p.dasar_hukum_3, p.dasar_hukum_4]
+        .filter(Boolean);
+      if (dh.length > 0) setDasarHukumList(dh);
+
+      // Nama project dari id_permohonan atau nama_kth jika belum diisi
+      if (!document.getElementById('nama_project').value.trim()) {
+        if (p.id_permohonan) setVal('nama_project', p.id_permohonan);
+        else if (p.nama_kth) setVal('nama_project', p.nama_kth);
+      }
+
+      showGeoJSONStatus('ok', `✔ Data dari GeoJSON berhasil dimuat (fitur: "${p.nama_kth || p.id_lembar || '-'}"). Cek dan lengkapi jika ada yang kurang.`);
+    } catch (err) {
+      showGeoJSONStatus('warn', '⚠ Gagal membaca GeoJSON. Pastikan format file valid.');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (el && val !== undefined && val !== null) el.value = val;
+}
+
+function showGeoJSONStatus(type, msg) {
+  const el = document.getElementById('geojson_status');
+  el.style.display = 'block';
+  el.style.background = type === 'ok' ? '#e8f5e9' : '#fde8e8';
+  el.style.border = type === 'ok' ? '1px solid #a5d6a7' : '1px solid #f5b7b1';
+  el.style.color = type === 'ok' ? '#2e7d32' : '#c0392b';
+  el.textContent = msg;
+}
+
+// Fungsi helper ambil data IK untuk ikut di-generate
+function getIKData() {
+  return {
+    nomor_st:        document.getElementById('ik_nomor_st').value.trim(),
+    tanggal_st:      document.getElementById('ik_tanggal_st').value.trim(),
+    nomor_ba:        document.getElementById('ik_nomor_ba').value.trim(),
+    jenis_ps:        document.getElementById('ik_jenis_ps').value,
+    nomor_sk_ps:     document.getElementById('ik_nomor_sk_ps').value.trim(),
+    luas_ha:         document.getElementById('ik_luas_ha').value.trim(),
+    desa:            document.getElementById('ik_desa').value.trim(),
+    kecamatan:       document.getElementById('ik_kecamatan').value.trim(),
+    kabupaten:       document.getElementById('ik_kabupaten').value.trim(),
+    provinsi:        document.getElementById('ik_provinsi').value.trim(),
+    kawasan_hutan:   document.getElementById('ik_kawasan_hutan').value.trim(),
+    rph_bkph:        document.getElementById('ik_rph_bkph').value.trim(),
+    nama_pejabat:    document.getElementById('ik_nama_pejabat').value.trim(),
+    jabatan_pejabat: document.getElementById('ik_jabatan_pejabat').value,
+    nip_pejabat:     document.getElementById('ik_nip_pejabat').value.trim(),
+    dasar_hukum:     getDasarHukumList(),
+  };
+}
 
 function updateToleransi() {
   const s = parseInt(document.getElementById('skala').value);
@@ -534,27 +851,72 @@ async function generate() {
     const namaKTH     = document.getElementById('nama_kth').value.trim();
     const skala       = document.getElementById('skala').value;
     const utmZone     = document.getElementById('utm_zone').value;
-    const palData     = getPALData();
+    const palRows     = getPALData();
+    const ikData      = getIKData();
 
     if (!namaProject) { showError('⚠ Nama Project wajib diisi!'); return; }
     if (!namaKTH)     { showError('⚠ Nama KTH wajib diisi!'); return; }
-    if (palData.length === 0) { showError('⚠ Tambahkan minimal 1 titik PAL!'); return; }
-    const kosong = palData.find(d => !d.pal || !d.x_insker || !d.y_insker);
+    if (palRows.length === 0) { showError('⚠ Tambahkan minimal 1 titik PAL!'); return; }
+    const kosong = palRows.find(d => !d.pal || !d.x_insker || !d.y_insker);
     if (kosong) { showError('⚠ Pastikan semua titik PAL sudah terisi Nama PAL, X, dan Y Insker!'); return; }
 
     const xlsxName = `Sudeska_RT_${namaProject}.xlsx`;
-    const xlsxBuf = buildXLSForm(skala, namaKTH, utmZone, namaProject, palData);
-    const blob = new Blob(
-      [xlsxBuf],
-      { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
-    );
+    const xlsxBuf  = buildXLSForm(skala, namaKTH, utmZone, namaProject, palRows);
+
+    // Buka workbook hasil build dan tambahkan sheet data_ik
+    const wb = XLSX.read(xlsxBuf, { type: 'array' });
+
+    // Sheet: data_ik — berisi semua metadata instruksi kerja
+    const ikRows = [
+      ['Field', 'Nilai'],
+      ['Nama Project',         namaProject],
+      ['Nama KTH',             namaKTH],
+      ['Skala Peta',           `1 : ${parseInt(skala).toLocaleString('id')}`],
+      ['Zona UTM',             utmZone + 'S'],
+      ['Toleransi (m)',        (0.3 * parseInt(skala) / 1000).toFixed(2)],
+      ['', ''],
+      ['─── IDENTITAS DOKUMEN ───', ''],
+      ['Nomor IK / Surat Tugas',  ikData.nomor_st],
+      ['Tanggal IK',              ikData.tanggal_st],
+      ['Nomor BA',                ikData.nomor_ba],
+      ['', ''],
+      ['─── IDENTITAS PEMOHON / PS ───', ''],
+      ['Jenis PS',                ikData.jenis_ps],
+      ['Nomor SK PS',             ikData.nomor_sk_ps],
+      ['Luas Areal (Ha)',         ikData.luas_ha],
+      ['', ''],
+      ['─── LOKASI ADMINISTRATIF ───', ''],
+      ['Desa',                    ikData.desa],
+      ['Kecamatan',               ikData.kecamatan],
+      ['Kabupaten',               ikData.kabupaten],
+      ['Provinsi',                ikData.provinsi],
+      ['Kawasan Hutan',           ikData.kawasan_hutan],
+      ['RPH / BKPH',              ikData.rph_bkph],
+      ['', ''],
+      ['─── DASAR HUKUM ───', ''],
+      ...ikData.dasar_hukum.map((dh, i) => [`Dasar Hukum ${i + 1}`, dh]),
+      ['', ''],
+      ['─── PEJABAT PENANDATANGAN ───', ''],
+      ['Nama Pejabat',            ikData.nama_pejabat],
+      ['Jabatan',                 ikData.jabatan_pejabat],
+      ['NIP',                     ikData.nip_pejabat],
+    ];
+    const wsIK = XLSX.utils.aoa_to_sheet(ikRows);
+    wsIK['!cols'] = [{ wch: 28 }, { wch: 70 }];
+    XLSX.utils.book_append_sheet(wb, wsIK, 'data_ik');
+
+    // Download
+    const outBuf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+    const blob = new Blob([outBuf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     saveAs(blob, xlsxName);
 
     // Tampilkan info output
+    const hasIK = ikData.nomor_st || ikData.nama_pejabat || ikData.desa;
     const fileList = document.getElementById('file_list');
     fileList.innerHTML = `
-      <li><span class="icon">📊</span> <strong>${xlsxName}</strong> – Upload ke KoboToolbox sebagai form</li>
-      <li><span class="icon">📄</span> <strong>Lookup PAL tertanam</strong> – Data CSV input sudah dibawa masuk ke dalam XLSX ini</li>
+      <li><span class="icon">📊</span> <strong>${xlsxName}</strong> – Berisi XLSForm + Data IK</li>
+      <li><span class="icon">📋</span> <strong>Sheet "survey"</strong> – Form petugas lapangan (lookup PAL tertanam)</li>
+      <li><span class="icon">📄</span> <strong>Sheet "data_ik"</strong> – ${hasIK ? 'Data Instruksi Kerja & metadata naskah BA ✔' : 'Kosong – Step 3 belum diisi'}</li>
     `;
     document.getElementById('output_box').style.display = 'block';
     document.getElementById('output_box').scrollIntoView({ behavior:'smooth', block:'start' });
